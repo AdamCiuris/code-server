@@ -1,0 +1,28 @@
+# docker run -it --name code-server -p 127.0.0.1:8080:8080 -v "$PWD:/home/coder/project" -u "$(id -u):$(id -g)" codercom/code-server:latest    
+version: "3.9"
+
+services:
+  vscode:
+    image: codercom/code-server:latest
+    container_name: vscode-codercom-code-server
+    restart: unless-stopped
+    ports: # close this wehn done testing
+      - "${HOST_PORT}:${CONTAINER_PORT}"
+    volumes:
+      - ./${FOLDER}:/home/${DOCKER_USER}/${FOLDER}
+    environment:
+      - DOCKER_USER=${DOCKER_USER}
+      - PASSWORD=${PASSWORD}
+      # - HASHED_PASSWORD="$$y$$j9T$$eUIO19.rSUEj4ERefX/rm1$$XdG6V73vJFX.CGvIeRvtf/knLE5dBoM7DLfhjSiyoYC"
+    # https://coder.com/docs/code-server/FAQ#can-i-store-my-password-hashed
+    # or just mkpasswd
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared-coder
+    restart: unless-stopped
+    depends_on:
+      - vscode
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${CF_TOKEN}
