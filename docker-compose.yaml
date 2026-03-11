@@ -3,19 +3,21 @@ version: "3.9"
 
 services:
   vscode:
-    image: codercom/code-server:latest
+    build: .
     container_name: vscode-codercom-code-server
     restart: unless-stopped
     ports: # close this wehn done testing
       - "${HOST_PORT}:${CONTAINER_PORT}"
     volumes:
       - ./${FOLDER}:/home/${DOCKER_USER}/${FOLDER}
+      - ./config:/home/coder/.config/Code/User/
     environment:
       - DOCKER_USER=${DOCKER_USER}
       - PASSWORD=${PASSWORD}
       # - HASHED_PASSWORD="$$y$$j9T$$eUIO19.rSUEj4ERefX/rm1$$XdG6V73vJFX.CGvIeRvtf/knLE5dBoM7DLfhjSiyoYC"
     # https://coder.com/docs/code-server/FAQ#can-i-store-my-password-hashed
     # or just mkpasswd
+
 
   cloudflared:
     image: cloudflare/cloudflared:latest
